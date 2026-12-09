@@ -1,21 +1,31 @@
-gitignore
 # Python
 venv/
+.venv/
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
+
 # Environment
 .env
+
+# SQLite database
+instance/
+*.db
+*.sqlite3
+
 # IDE
 .idea/
 .vscode/
+
 # OS
 .DS_Store
 Thumbs.db
+
 # Uploads
 static/uploads/*
 !static/uploads/.gitkeep
+
 # Test
 .pytest_cache/
 htmlcov/
