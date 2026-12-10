@@ -22,7 +22,7 @@
 4. Скопировать `.env.example` в `.env`.
 5. Сгенерировать секретный ключ:
    `python -c "import secrets; print(secrets.token_hex(32))"`
-6. Записать ключ в `FLASK_SECRET_KEY` в файле `.env`.
+6. Записать полученный ключ в `FLASK_SECRET_KEY` в файле `.env`.
 
 ## Запуск (локально)
 
@@ -85,3 +85,13 @@ _(будут добавлены в seed на занятии 5)_
 ## Требования
 
 См. `docs/ТЗ.md` — источник правды по FR/NFR.
+## UI
+
+- `base.html` + `partials/{header,footer,flash}.html` — единый каркас страниц.
+- **Mobile-first** CSS: base-стили для `< 480px`, расширения через `@media (min-width: …)`.
+- **Тёмная / светлая тема** через `data-theme` на `<html>`:
+  - приоритет: `localStorage` → `prefers-color-scheme` → `light`;
+  - inline-скрипт в `<head>` предотвращает FOUC;
+  - переключение — кнопка `#theme-toggle` в хедере.
+- **Burger-меню** на `< 768px`, горизонтальное на `≥ 768px`.
+- **Прогрессивное улучшение:** без JS тема — светлая, меню — плоский список, страница полностью работоспособна.
