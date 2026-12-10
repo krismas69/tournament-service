@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Tournament Service{% endblock %}</title>
+
+    {# Ставим тему ДО загрузки CSS — иначе FOUC #}
+    <script>
+    (function () {
+        var saved = localStorage.getItem("theme");
+        var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute(
+            "data-theme",
+            saved || (prefersDark ? "dark" : "light")
+        );
+    })();
+    </script>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body id="{% block body_id %}page-default{% endblock %}">
+
+{% include 'partials/header.html' %}
+
+<main class="main" id="main">
+    {% include 'partials/flash.html' %}
+    {% block content %}{% endblock %}
+</main>
+
+{% include 'partials/footer.html' %}
+
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+<script src="{{ url_for('static', filename='js/nav.js') }}"></script>
+<script src="{{ url_for('static', filename='js/confirm.js') }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,31 @@
+<header class="site-header">
+    <div class="site-header__inner">
+        <a class="site-header__logo" href="{{ url_for('tournaments.index') }}">
+            Tournament Service
+        </a>
+
+        <button
+            class="site-header__burger"
+            type="button"
+            aria-label="Открыть меню"
+            aria-expanded="false"
+            aria-controls="site-nav"
+            id="burger">
+            <span></span><span></span><span></span>
+        </button>
+
+        <nav class="site-header__nav" id="site-nav" aria-label="Основная навигация">
+            <a class="site-header__link" href="{{ url_for('tournaments.index') }}">Турниры</a>
+            <a class="site-header__link" href="#">История</a>
+            <a class="site-header__link" href="#">Вход</a>
+            <a class="site-header__link site-header__link--accent" href="#">Регистрация</a>
+            <button
+                class="site-header__theme"
+                type="button"
+                aria-label="Переключить тему"
+                id="theme-toggle">
+                <span class="site-header__theme-icon">◐</span>
+            </button>
+        </nav>
+    </div>
+</header>
