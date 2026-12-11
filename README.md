@@ -80,7 +80,21 @@
 
 ## Тестовые аккаунты
 
-_(будут добавлены в seed на занятии 5)_
+| Роль | Никнейм | Пароль |
+|---|---|---|
+| Администратор | admin | admin12345 |
+| Организатор | organizer1 | org12345 |
+| Организатор | organizer2 | org12345 |
+| Капитан Team Alpha | captain1 | captain123 |
+| Капитан Team Beta | captain2 | captain123 |
+| Игрок | player1 | player123 |
+| Игрок | player2 | player123 |
+| Игрок | player3 | player123 |
+| Игрок | player4 | player123 |
+
+Аккаунты предназначены только для тестирования.
+Пароли в базе данных хранятся в хешированном виде.
+
 
 ## Требования
 
@@ -95,3 +109,26 @@ _(будут добавлены в seed на занятии 5)_
   - переключение — кнопка `#theme-toggle` в хедере.
 - **Burger-меню** на `< 768px`, горизонтальное на `≥ 768px`.
 - **Прогрессивное улучшение:** без JS тема — светлая, меню — плоский список, страница полностью работоспособна.
+## БД
+
+Схема — `schema.sql`, тестовые данные — `seed.py`.
+
+Используется SQLite. Файл базы данных — `instance/tournament.db`.
+
+### Развернуть с нуля
+
+```bash
+python -c "from pathlib import Path; from db import get_connection; conn = get_connection(); conn.executescript(Path('schema.sql').read_text(encoding='utf-8')); conn.commit(); conn.close()"
+python seed.py
+```
+
+### Пересоздать с нуля
+
+1. Остановить приложение и закрыть DB Browser for SQLite.
+2. Создать резервную копию `instance/tournament.db`.
+3. Удалить исходный файл базы данных.
+4. Повторить команды развёртывания.
+
+Повторный запуск `seed.py` не создаёт дубликаты.
+
+Файл базы данных не отслеживается Git.
