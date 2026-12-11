@@ -4,6 +4,125 @@
 {% block body_id %}page-tournaments-index{% endblock %}
 
 {% block content %}
+
 <h1>Активные турниры</h1>
-<p class="muted">Список появится на занятии 6 (FR-001). Пока — проверка каркаса.</p>
+
+<form class="filters" method="get" action="{{ url_for('tournaments.index') }}">
+    <div class="filters__group filters__group--grow">
+        <label class="filters__label" for="filter-q">Поиск</label>
+        <input class="filters__input" id="filter-q" name="q" type="search"
+               placeholder="По названию или описанию" value="{{ q }}">
+    </div>
+
+    <div class="filters__group">
+        <label class="filters__label" for="filter-game">Игра</label>
+        <select class="filters__select" id="filter-game" name="game">
+            <option value="0">Все игры</option>
+            {% for game in games %}
+                <option value="{{ game.id }}"
+                    {% if game.id == game_id %}selected{% endif %}>
+                    {{ game.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="filters__group">
+        <label class="filters__label" for="filter-sort">Сортировка</label>
+        <select class="filters__select" id="filter-sort" name="sort">
+            {% for key, label in [
+                ('new_desc', 'Сначала новые'),
+                ('new_asc', 'Сначала старые'),
+                ('title_asc', 'Название А→Я'),
+                ('title_desc', 'Название Я→А'),
+            ] %}
+                <option value="{{ key }}" {% if key == sort %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="filters__actions">
+        <button class="button button--primary" type="submit">Применить</button>
+        <a class="button button--ghost"
+           href="{{ url_for('tournaments.index') }}">Сбросить</a>
+    </div>
+</form>
+
+<p class="muted">
+    {% if q or game_id %}
+        Найдено турниров: {{ total }}
+    {% else %}
+        Активных турниров: {{ total }}
+    {% endif %}
+</p>
+
+{% if tournaments %}
+<section class="tournament-grid" id="tournament-list">
+    {% for t in tournaments %}
+    <article class="tournament-card">
+        <div class="tournament-card__media">
+            <div class="tournament-card__placeholder">
+                {{ t.game_name }}
+            </div>
+            <span class="tournament-card__status badge badge--{{ t.status }}">
+                {% if t.status == 'published' %}Скоро
+                {% elif t.status == 'in_progress' %}Идёт
+                {% endif %}
+            </span>
+        </div>
+
+        <div class="tournament-card__body">
+            <h2 class="tournament-card__title">
+                <a href="#">{{ t.title }}</a>
+            </h2>
+            <div class="tournament-card__meta">
+                <span>{{ t.game_name }}</span>
+                <span>{{ t.start_date[8:10] }}.{{ t.start_date[5:7] }}.{{ t.start_date[0:4] }}</span>
+            </div>
+            <p class="tournament-card__description">
+                {{ t.description|truncate(140) }}
+            </p>
+            <a class="button button--sm" href="#">Подробнее</a>
+        </div>
+    </article>
+    {% endfor %}
+</section>
+
+{% if total_pages > 1 %}
+<nav class="pagination" aria-label="Постраничная навигация">
+    {% if page > 1 %}
+        <a class="pagination__item"
+           href="{{ url_for('tournaments.index', q=q or None, game=game_id or None, sort=sort, page=page-1) }}">‹</a>
+    {% endif %}
+
+    {% for p in range(1, total_pages + 1) %}
+        {% if p == page %}
+            <span class="pagination__item pagination__item--current">{{ p }}</span>
+        {% else %}
+            <a class="pagination__item"
+               href="{{ url_for('tournaments.index', q=q or None, game=game_id or None, sort=sort, page=p) }}">{{ p }}</a>
+        {% endif %}
+    {% endfor %}
+
+    {% if page < total_pages %}
+        <a class="pagination__item"
+           href="{{ url_for('tournaments.index', q=q or None, game=game_id or None, sort=sort, page=page+1) }}">›</a>
+    {% endif %}
+</nav>
+{% endif %}
+
+{% else %}
+    <p class="empty">
+        {% if q %}
+            Ничего не найдено по запросу «{{ q }}».
+        {% elif game_id %}
+            По выбранной игре пока нет активных турниров.
+        {% else %}
+            Пока нет активных турниров.
+        {% endif %}
+    </p>
+{% endif %}
+
 {% endblock %}
