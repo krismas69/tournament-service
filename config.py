@@ -12,6 +12,7 @@ class BaseConfig:
 
     SECRET_KEY = os.getenv("FLASK_SECRET_KEY")
     DB_PATH = os.getenv("DB_PATH", "instance/tournament.db")
+    PER_PAGE = 6
 
 
 class DevConfig(BaseConfig):
