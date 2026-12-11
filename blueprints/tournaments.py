@@ -1,11 +1,11 @@
 """Публичные страницы: главная, карточка турнира, история."""
 
-from flask import Blueprint
+from flask import Blueprint, render_template
 
 bp = Blueprint("tournaments", __name__)
 
 
 @bp.route("/")
-def index() -> str:
-    """Главная страница (заглушка до занятия 6)."""
-    return "Tournament Service: ok"
+def index():
+    """Главная страница."""
+    return render_template("tournaments/index.html")
