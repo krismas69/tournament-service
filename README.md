@@ -118,7 +118,7 @@
 ### Развернуть с нуля
 
 ```bash
-python -c "from pathlib import Path; from db import get_connection; conn = get_connection(); conn.executescript(Path('schema.sql').read_text(encoding='utf-8')); conn.commit(); conn.close()"
+python -c "from pathlib import Path; from db import get_connection; conn = get_connection(setup=True); conn.executescript(Path('schema.sql').read_text(encoding='utf-8')); conn.commit(); conn.close()"
 python seed.py
 ```
 
@@ -140,3 +140,32 @@ python seed.py
 - `?page=<N>` — пагинация, 6 турниров на страницу (`PER_PAGE` в `config.py`).
 
 Все параметры комбинируются. Некорректные значения сортировки заменяются значением по умолчанию.
+
+## SQL-безопасность
+
+SQL-запросы параметризованы через `?`.
+Пользовательские значения передаются отдельно от SQL.
+
+### Аудит
+
+- where_sql формируется из заранее заданных условий.
+- order_sql берётся из белого списка SORTS.
+- Пользовательский ввод передаётся через параметры.
+
+### Least privilege
+
+Ограничения реализованы через sqlite3.set_authorizer().
+
+- Разрешены SELECT, INSERT, UPDATE, DELETE.
+- Запрещены DROP TABLE, CREATE TABLE, ALTER TABLE, ATTACH DATABASE.
+- Для создания схемы используется get_connection(setup=True).
+
+Ограничения действуют на уровне соединения SQLite.
+
+### Защита от SQL-инъекций
+
+- Параметризация SQL-запросов.
+- Белый список сортировки.
+- Минимальные права доступа.
+- Проверка исходного кода.
+- Тестирование безопасности.
