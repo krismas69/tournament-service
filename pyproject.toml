@@ -5,3 +5,9 @@ exclude = ["venv", ".venv", "__pycache__", ".github"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"
+markers = [
+    "req(code): привязать тест к FR или NFR из ТЗ",
+]

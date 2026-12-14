@@ -1,0 +1,58 @@
+"""Конфигурация pytest и общие фикстуры."""
+
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import pytest
+
+
+@pytest.fixture(scope="session", autouse=True)
+def setup_test_database():
+    """Создаёт тестовую БД, применяет схему и заполняет seed."""
+    with TemporaryDirectory() as folder:
+        db_path = Path(folder) / "tournament_test.db"
+
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setenv("DB_PATH", str(db_path))
+
+            from db import get_connection
+            from seed import seed
+
+            schema_path = Path(__file__).resolve().parents[1] / "schema.sql"
+
+            conn = get_connection(setup=True)
+            try:
+                conn.executescript(schema_path.read_text(encoding="utf-8"))
+                conn.commit()
+            finally:
+                conn.close()
+
+            seed()
+
+            yield db_path
+
+
+@pytest.fixture
+def client(setup_test_database):
+    """Flask test client — эмуляция HTTP без сети."""
+    from app import create_app
+
+    app = create_app("test")
+    app.config["DB_PATH"] = str(setup_test_database)
+
+    with app.test_client() as c:
+        yield c
+
+
+@pytest.fixture(scope="session")
+def games_map(setup_test_database):
+    """Название игры и её ID."""
+    from db import get_connection
+
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT id, name FROM games")
+        return {row["name"]: row["id"] for row in cursor.fetchall()}
+    finally:
+        conn.close()
