@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Профиль — Tournament Service{% endblock %}
+{% block body_id %}page-profile{% endblock %}
+{% block content %}
+<h1>Профиль</h1>
+<p>Никнейм: <b>{{ current_user.nickname }}</b></p>
+<p>Email: <b>{{ current_user.email }}</b></p>
+<p>Роль: <b>{{ current_user.role }}</b></p>
+<p class="muted">Редактирование профиля — занятие 11 (FR-010).</p>
+{% endblock %}

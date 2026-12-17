@@ -4,6 +4,7 @@ from flask import Blueprint, flash, redirect, render_template, request, session,
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from db import get_connection
+from security import login_required
 
 
 bp = Blueprint("auth", __name__, url_prefix="/auth")
@@ -100,3 +101,19 @@ def login():
         flash("Неверный логин или пароль", "error")
 
     return render_template("auth/login.html")
+
+
+@bp.route("/logout", methods=["POST"])
+@login_required
+def logout():
+    """FR-009: выход."""
+    session.clear()
+    flash("Вы вышли из системы", "success")
+    return redirect(url_for("tournaments.index"))
+
+
+@bp.route("/profile")
+@login_required
+def profile():
+    """FR-010 (частично): просмотр профиля. Редактирование — занятие 11."""
+    return render_template("auth/profile.html")
