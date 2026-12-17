@@ -1,9 +1,20 @@
+
 {% extends 'base.html' %}
 
 {% block title %}Турниры — Tournament Service{% endblock %}
 {% block body_id %}page-tournaments-index{% endblock %}
 
 {% block content %}
+
+{% set game_images = {
+    'dota2': 'dota.jpg',
+    'cs2': 'cs2.jpg',
+    'counter-strike2': 'cs2.jpg',
+    'valorant': 'valorant.jpg',
+    'fifa': 'fifa.jpg',
+    'lol': 'lol.jpg',
+    'leagueoflegends': 'lol.jpg'
+} %}
 
 <h1>Активные турниры</h1>
 
@@ -34,9 +45,10 @@
                 ('new_desc', 'Сначала новые'),
                 ('new_asc', 'Сначала старые'),
                 ('title_asc', 'Название А→Я'),
-                ('title_desc', 'Название Я→А'),
+                ('title_desc', 'Название Я→А')
             ] %}
-                <option value="{{ key }}" {% if key == sort %}selected{% endif %}>
+                <option value="{{ key }}"
+                    {% if key == sort %}selected{% endif %}>
                     {{ label }}
                 </option>
             {% endfor %}
@@ -44,9 +56,12 @@
     </div>
 
     <div class="filters__actions">
-        <button class="button button--primary" type="submit">Применить</button>
-        <a class="button button--ghost"
-           href="{{ url_for('tournaments.index') }}">Сбросить</a>
+        <button class="button button--primary" type="submit">
+            Применить
+        </button>
+        <a class="button button--ghost" href="{{ url_for('tournaments.index') }}">
+            Сбросить
+        </a>
     </div>
 </form>
 
@@ -63,9 +78,20 @@
     {% for t in tournaments %}
     <article class="tournament-card">
         <div class="tournament-card__media">
-            <div class="tournament-card__placeholder">
-                {{ t.game_name }}
-            </div>
+
+            {% set image = game_images.get(t.game_name|lower|replace(' ', '')) %}
+
+            {% if image %}
+                <img class="tournament-card__image"
+                     src="{{ url_for('static', filename='images/tournaments/' ~ image) }}"
+                     alt="{{ t.game_name }}"
+                     loading="lazy">
+            {% else %}
+                <div class="tournament-card__placeholder">
+                    {{ t.game_name }}
+                </div>
+            {% endif %}
+
             <span class="tournament-card__status badge badge--{{ t.status }}">
                 {% if t.status == 'published' %}Скоро
                 {% elif t.status == 'in_progress' %}Идёт
@@ -77,13 +103,17 @@
             <h2 class="tournament-card__title">
                 <a href="#">{{ t.title }}</a>
             </h2>
+
             <div class="tournament-card__meta">
                 <span>{{ t.game_name }}</span>
-                <span>{{ t.start_date[8:10] }}.{{ t.start_date[5:7] }}.{{ t.start_date[0:4] }}</span>
+                {% set date = t.start_date|string %}
+                <span>{{ date[8:10] }}.{{ date[5:7] }}.{{ date[:4] }}</span>
             </div>
+
             <p class="tournament-card__description">
                 {{ t.description|truncate(140) }}
             </p>
+
             <a class="button button--sm" href="#">Подробнее</a>
         </div>
     </article>
@@ -94,21 +124,29 @@
 <nav class="pagination" aria-label="Постраничная навигация">
     {% if page > 1 %}
         <a class="pagination__item"
-           href="{{ url_for('tournaments.index', q=q or None, game=game_id or None, sort=sort, page=page-1) }}">‹</a>
+           href="{{ url_for('tournaments.index', q=q or None, game=game_id or None, sort=sort, page=page-1) }}">
+            ‹
+        </a>
     {% endif %}
 
     {% for p in range(1, total_pages + 1) %}
         {% if p == page %}
-            <span class="pagination__item pagination__item--current">{{ p }}</span>
+            <span class="pagination__item pagination__item--current">
+                {{ p }}
+            </span>
         {% else %}
             <a class="pagination__item"
-               href="{{ url_for('tournaments.index', q=q or None, game=game_id or None, sort=sort, page=p) }}">{{ p }}</a>
+               href="{{ url_for('tournaments.index', q=q or None, game=game_id or None, sort=sort, page=p) }}">
+                {{ p }}
+            </a>
         {% endif %}
     {% endfor %}
 
     {% if page < total_pages %}
         <a class="pagination__item"
-           href="{{ url_for('tournaments.index', q=q or None, game=game_id or None, sort=sort, page=page+1) }}">›</a>
+           href="{{ url_for('tournaments.index', q=q or None, game=game_id or None, sort=sort, page=page+1) }}">
+            ›
+        </a>
     {% endif %}
 </nav>
 {% endif %}
