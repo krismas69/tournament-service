@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Регистрация — Tournament Service{% endblock %}
+{% block body_id %}page-register{% endblock %}
+{% block content %}
+<h1>Регистрация</h1>
+
+<form class="form" method="post" action="{{ url_for('auth.register') }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form__group">
+        <label class="form__label" for="reg-nickname">
+            Никнейм <span class="form__label-hint">(3–20, латиница/цифры/_)</span>
+        </label>
+        <input class="form__input" id="reg-nickname" name="nickname" type="text"
+               required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}"
+               value="{{ request.form.get('nickname', '') }}"
+               aria-describedby="reg-nickname-error">
+        <span class="form__error" id="reg-nickname-error" role="alert" hidden></span>
+    </div>
+
+    <div class="form__group">
+        <label class="form__label" for="reg-email">Email</label>
+        <input class="form__input" id="reg-email" name="email" type="email"
+               required value="{{ request.form.get('email', '') }}"
+               aria-describedby="reg-email-error">
+        <span class="form__error" id="reg-email-error" role="alert" hidden></span>
+    </div>
+
+    <div class="form__group">
+        <label class="form__label" for="reg-password">
+            Пароль <span class="form__label-hint">(мин. 8)</span>
+        </label>
+        <input class="form__input" id="reg-password" name="password" type="password"
+               required minlength="8" autocomplete="new-password">
+    </div>
+
+    <div class="form__group">
+        <label class="form__label" for="reg-password-confirm">Повторите пароль</label>
+        <input class="form__input" id="reg-password-confirm"
+               name="password_confirm" type="password"
+               required minlength="8" autocomplete="new-password"
+               aria-describedby="reg-password-confirm-error">
+        <span class="form__error" id="reg-password-confirm-error"
+              role="alert" hidden></span>
+    </div>
+
+    <div class="form__actions">
+        <button class="button button--primary" type="submit">Зарегистрироваться</button>
+        <a class="button button--ghost" href="{{ url_for('auth.login') }}">У меня есть аккаунт</a>
+    </div>
+</form>
+{% endblock %}
