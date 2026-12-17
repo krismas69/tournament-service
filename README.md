@@ -172,15 +172,19 @@ SQL-запросы параметризованы через `?`.
 
 ### Матрица покрытия (FR → тесты)
 
-| FR | Файл | Тесты | Критерии |
-|---|---|---|---|
-| FR-001 | `test_fr_001_tournament_index.py` | 3 | Активные турниры; пустая БД |
-| FR-002 | `test_fr_002_game_filter.py` | 2 | Фильтрация по игре |
-| FR-003 | `test_fr_003_search.py` | 6 | Поиск; границы; спецсимволы |
-| FR-004 | `test_fr_004_sorting.py` | 9 | Сортировка; SQL-инъекция |
-| FR-005 | `test_fr_005_pagination.py` | 7 | Границы пагинации; фильтры |
-| NFR-002 | `test_nfr_002_sql_injection.py` | 2 | Защита от SQL-инъекций |
-| **Итого** | | **29** | |
+| FR / NFR | Файл | Тесты |
+|---|---|---:|
+| FR-001 | `test_fr_001_tournament_index.py` | 3 |
+| FR-002 | `test_fr_002_game_filter.py` | 2 |
+| FR-003 | `test_fr_003_search.py` | 6 |
+| FR-004 | `test_fr_004_sorting.py` | 9 |
+| FR-005 | `test_fr_005_pagination.py` | 7 |
+| FR-008 | `test_fr_008_register.py` | 6 |
+| FR-009 | `test_fr_009_login.py` | 6 |
+| NFR-001 | Проверяется в FR-008 | — |
+| NFR-002 | `test_nfr_002_sql_injection.py` | 2 |
+| NFR-003 | `test_nfr_003_csrf.py` | 2 |
+| **Итого** | | **43** |
 
 Обновляется при добавлении тестов.
 
@@ -194,3 +198,36 @@ SQL-запросы параметризованы через `?`.
 Команда проверки покрытия:
 
 `python -m pytest --cov=blueprints --cov=app --cov=db --cov-report=term-missing -v`
+
+### Результаты тестирования (занятие 10)
+
+- Всего тестов: 43.
+- Успешно пройдено: 43.
+- Покрытие blueprints и security: 94%.
+- Покрытие blueprints/auth.py: 97%.
+- Покрытие blueprints/tournaments.py: 100%.
+- Покрытие security.py: 79%.
+- Требование NFR-011: не менее 60%.
+
+Команда для проверки покрытия:
+
+```bash
+python -m pytest --cov=blueprints --cov=security --cov-report=term-missing
+```
+
+## Аутентификация
+
+- Регистрация: `/auth/register` — никнейм 3–20, email, пароль ≥ 8.
+- Вход: `/auth/login` — по email **или** никнейму.
+- Выход: `POST /auth/logout` — очищает сессию.
+- Профиль: `/auth/profile` — только для авторизованных (`@login_required`).
+
+Пароли хранятся только как хеш (scrypt, Werkzeug), NFR-001.
+
+### CSRF
+
+Токен генерируется в `session['csrf_token']` при первом рендере формы.
+Вставляется в **каждую** POST-форму.
+Проверяется в `@app.before_request` для **всех** POST (NFR-003).
+
+`CSRF_DISABLED=True` — **только** в `TestConfig`, для удобства тестов.
