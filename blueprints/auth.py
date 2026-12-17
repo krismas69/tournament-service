@@ -1,7 +1,7 @@
 """Аутентификация: регистрация, вход, выход, профиль (FR-008, FR-009)."""
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
-from werkzeug.security import generate_password_hash
+from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from db import get_connection
 
@@ -70,3 +70,33 @@ def register():
             flash(err, "error")
 
     return render_template("auth/register.html")
+
+
+@bp.route("/login", methods=["GET", "POST"])
+def login():
+    """FR-009: вход по email или никнейму."""
+    if request.method == "POST":
+        login_value = request.form.get("login", "").strip().lower()
+        password = request.form.get("password", "")
+
+        conn = get_connection()
+        try:
+            cur = conn.cursor()
+            cur.execute(
+                "SELECT id, nickname, password_hash FROM users "
+                "WHERE nickname = ? COLLATE NOCASE OR email = ?",
+                (login_value, login_value),
+            )
+            user = cur.fetchone()
+        finally:
+            conn.close()
+
+        if user and check_password_hash(user["password_hash"], password):
+            session.clear()
+            session["user_id"] = user["id"]
+            flash(f"С возвращением, {user['nickname']}!", "success")
+            return redirect(url_for("tournaments.index"))
+
+        flash("Неверный логин или пароль", "error")
+
+    return render_template("auth/login.html")
