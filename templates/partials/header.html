@@ -17,8 +17,21 @@
         <nav class="site-header__nav" id="site-nav" aria-label="Основная навигация">
             <a class="site-header__link" href="{{ url_for('tournaments.index') }}">Турниры</a>
             <a class="site-header__link" href="#">История</a>
-            <a class="site-header__link" href="#">Вход</a>
-            <a class="site-header__link site-header__link--accent" href="#">Регистрация</a>
+
+            {% if current_user %}
+                <a class="site-header__link" href="{{ url_for('auth.profile') }}">
+                    {{ current_user.nickname }}
+                </a>
+                <form method="post" action="{{ url_for('auth.logout') }}" class="site-header__logout">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="site-header__link">Выйти</button>
+                </form>
+            {% else %}
+                <a class="site-header__link" href="{{ url_for('auth.login') }}">Вход</a>
+                <a class="site-header__link site-header__link--accent"
+                   href="{{ url_for('auth.register') }}">Регистрация</a>
+            {% endif %}
+
             <button
                 class="site-header__theme"
                 type="button"

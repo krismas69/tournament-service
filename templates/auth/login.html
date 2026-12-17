@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Вход — Tournament Service{% endblock %}
+{% block body_id %}page-login{% endblock %}
+{% block content %}
+<h1>Вход</h1>
+
+<form class="form" method="post" action="{{ url_for('auth.login') }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form__group">
+        <label class="form__label" for="login-value">Email или никнейм</label>
+        <input class="form__input" id="login-value" name="login" type="text"
+               required autocomplete="username"
+               value="{{ request.form.get('login', '') }}">
+    </div>
+
+    <div class="form__group">
+        <label class="form__label" for="login-password">Пароль</label>
+        <input class="form__input" id="login-password" name="password" type="password"
+               required autocomplete="current-password">
+    </div>
+
+    <div class="form__actions">
+        <button class="button button--primary" type="submit">Войти</button>
+        <a class="button button--ghost" href="{{ url_for('auth.register') }}">Регистрация</a>
+    </div>
+</form>
+{% endblock %}
